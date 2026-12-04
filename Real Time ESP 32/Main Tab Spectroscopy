@@ -1,1 +1,28 @@
+const float DARK_REF[10]  = {431, 1232, 893, 1655, 3379, 4801, 4865, 2632, 9725, 966};
+const float WHITE_REF[10] = {1110, 4580, 2637, 6643, 12880, 12998, 10014, 4874, 26654, 2133};
 
+HybridFilterBatch filterKanal[10];
+
+ // HALAMAN 4: FILTERING
+  else if (halaman == 4) {
+    if (millis() - lastSpinnerMillis >= 80) {
+      lastSpinnerMillis = millis();
+      updateSpinnerFiltering(120, 130, 35, 6, spinnerFrame);
+      spinnerFrame = (spinnerFrame + 1) % 12; 
+    }
+
+    if (millis() - startFilteringMillis >= 3000) {
+      for (int ch = 0; ch < 10; ch++) {
+        float buffer_5_data[5]; 
+        for (int s = 0; s < 5; s++) {
+          float raw_ref = (float)(dataSpektral[s][ch] - DARK_REF[ch]) / (WHITE_REF[ch] - DARK_REF[ch] + 1e-10);
+          if (raw_ref < 0.0) raw_ref = 0.0;
+          if (raw_ref > 1.0) raw_ref = 1.0;
+          buffer_5_data[s] = raw_ref; 
+        }
+        data_bersih_realtime[ch] = filterKanal[ch].processBatch(buffer_5_data);
+      }
+      halaman = 5; 
+      tampilHalamanHasil(1);
+    }
+  }
